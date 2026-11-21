@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -67,8 +68,11 @@ export function AdminGate({ children, ownerOnly }: { children: React.ReactNode; 
     <AdminContext.Provider value={admin}>
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-6">
-            <p className="font-display text-xl text-primary">Shree Foods <span className="font-sans text-xs uppercase tracking-widest text-muted-foreground">Admin</span></p>
+          <div className="flex min-w-0 items-center gap-6">
+            <Link href="/admin" aria-label="Shree Foods admin dashboard" className="flex shrink-0 items-center gap-2">
+              <Image src="/images/brand/logo.png" alt="Shree Foods" width={1200} height={1131} priority className="h-10 w-10 object-contain" />
+              <span className="font-display text-xl text-primary">Shree Foods <span className="font-sans text-xs uppercase tracking-widest text-muted-foreground">Admin</span></span>
+            </Link>
             <nav aria-label="Admin" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {NAV.filter((n) => !n.ownerOnly || admin.role === "OWNER").map((n) => (
                 <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined} className={pathname === n.href ? "font-medium text-primary underline underline-offset-8" : "text-foreground/70 hover:text-primary"}>

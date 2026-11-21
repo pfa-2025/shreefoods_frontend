@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -17,7 +18,10 @@ const input =
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-12">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold-text">Shree Foods admin</p>
+      <div className="mb-2 flex items-center gap-3">
+        <Image src="/images/brand/logo.png" alt="Shree Foods" width={1200} height={1131} priority className="h-14 w-14 shrink-0 object-contain" />
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold-text">Shree Foods admin</p>
+      </div>
       <h1 className="mb-8 mt-2 font-display text-4xl text-primary">{title}</h1>
       {children}
     </main>
