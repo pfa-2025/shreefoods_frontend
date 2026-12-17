@@ -16,15 +16,20 @@ export interface PageSeo {
 /**
  * Public content is cached briefly and tagged "content". The API pings /api/revalidate after
  * every CMS save, so edits appear at once; the short cache life is only the safety net.
- * Throwing on failure (instead of returning null here) keeps an outage from being cached.
+ * Return null on failure so a backend outage cannot abort Next.js prerendering. Callers
+ * already provide built-in content or an unavailable state when no API data is returned.
  */
-async function cachedGet<T>(path: string): Promise<T> {
+async function cachedGet<T>(path: string): Promise<T | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("content");
-  const res = await fetch(`${API_URL}${path}`);
-  if (!res.ok) throw new Error(`API ${path} responded ${res.status}`);
-  return (await res.json()) as T;
+  try {
+    const res = await fetch(`${API_URL}${path}`);
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
 }
 
 // Callers must sit inside <Suspense> (Cache Components). Each returns null on failure so pages can show an error state.
@@ -32,12 +37,12 @@ export const getSite = () => cachedGet<SiteInfo>("/site").catch(() => null);
 
 export const getAnnouncements = () =>
   cachedGet<{ announcements: Announcement[] }>("/announcements")
-    .then((r) => r.announcements)
+    .then((r) => r?.announcements ?? null)
     .catch(() => null);
 
 export const getMenu = () =>
   cachedGet<{ categories: MenuCategory[] }>("/menu")
-    .then((r) => r.categories)
+    .then((r) => r?.categories ?? null)
     .catch(() => null);
 
 /** Approved customer reviews and their average (null if the API is unreachable). */
