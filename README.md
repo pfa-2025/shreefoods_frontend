@@ -8,7 +8,7 @@ It talks to the Shree Foods API (`shreefoods_backend`); see that repository's `d
 
 ```bash
 npm install
-cp .env.example .env.local     # API address, REVALIDATE_SECRET (same value as the API)
+# Configure API address and REVALIDATE_SECRET in .env first
 npm run dev                    # http://localhost:3000 (start the API first)
 ```
 
