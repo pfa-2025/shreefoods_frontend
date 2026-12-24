@@ -73,9 +73,11 @@ export function GoogleAnalytics() {
     // Set for every event (scrolls, clicks…), so none of them falls back to the real address.
     window.gtag("set", { page_location, page_referrer });
     if (!configured.current) {
+      // Loading the tag counts the current page by itself, so only later page changes are reported.
       configured.current = true;
       window.gtag("js", new Date());
-      window.gtag("config", GA_ID, { send_page_view: false });
+      window.gtag("config", GA_ID);
+      return;
     }
     window.gtag("event", "page_view", { page_location, page_referrer });
   }, [pathname, tracked]);
