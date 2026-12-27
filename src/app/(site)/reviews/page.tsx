@@ -19,7 +19,7 @@ async function Reviews() {
 
   return (
     <>
-      <PageHeader title="Reviews" intro={raw.intro} />
+      <PageHeader title="Love at First Bite" intro={raw.intro} />
       <div className="mx-auto max-w-6xl space-y-12 px-6 pt-8">
         {data && data.summary.count > 0 && data.summary.average !== null && <RatingSummary average={data.summary.average} count={data.summary.count} />}
 
@@ -51,8 +51,8 @@ async function Reviews() {
         )}
 
         {reviews.length === 0 && links.length === 0 && (
-          <EmptyState title={data ? "No reviews yet" : "Reviews are unavailable right now"}>
-            {data ? "After you order, you’ll be invited to review your meal. Approved reviews from real orders appear here." : "Please try again in a moment."}
+          <EmptyState title={data ? "Your first bite, your first word" : "Reviews are unavailable right now"}>
+            {data ? "Taste it, love it, tell the world. Order your favourite and be the first to rave about it." : "Please try again in a moment."}
           </EmptyState>
         )}
       </div>
@@ -62,7 +62,7 @@ async function Reviews() {
 
 export default function ReviewsPage() {
   return (
-    <Suspense fallback={<PageHeader title="Reviews" />}>
+    <Suspense fallback={<PageHeader title="Love at First Bite" />}>
       <Reviews />
     </Suspense>
   );
