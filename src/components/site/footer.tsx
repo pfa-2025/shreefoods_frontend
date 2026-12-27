@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
+import { SocialIcon } from "@/components/site/social-icon";
 import { cacheLife } from "next/cache";
 import { getPage, getSite } from "@/lib/data";
 import { safeHref } from "@/lib/safe-href";
@@ -55,10 +56,10 @@ export async function Footer() {
                 </li>
               )}
               {site.socialLinks.length > 0 && (
-                <li className="flex flex-wrap gap-x-4 gap-y-1 pt-2">
+                <li className="-ml-2 flex flex-wrap gap-1 pt-2">
                   {site.socialLinks.flatMap((s) => {
                     const href = safeHref(s.url);
-                    return href ? [<a key={s.label} href={href} target="_blank" rel="noopener noreferrer" className="hover:text-primary">{s.label}</a>] : [];
+                    return href ? [<a key={s.label} href={href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className="rounded-md p-2 hover:text-primary"><SocialIcon url={href} /></a>] : [];
                   })}
                 </li>
               )}
