@@ -7,11 +7,11 @@ import { analyticsUrl, isUntracked, scrubOrderTokens } from "@/lib/analytics";
 
 // Public by design (it is visible in every page). Only production builds measure by default,
 // so local development doesn't show up in the traffic reports.
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NODE_ENV === "production" ? "GTM-TNZHNN9R" : "");
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NODE_ENV === "production" ? "GTM-KT3DLWRB" : "");
 
 // The Analytics property the Tag Manager container sends to. Only used to switch it off in the admin
 // area, so it must be updated here if the container is ever pointed at another property.
-const GA_ID = "G-8HZ2P546CM";
+const GA_ID = "G-3EFJ9ZLTFK";
 
 declare global {
   interface Window {
