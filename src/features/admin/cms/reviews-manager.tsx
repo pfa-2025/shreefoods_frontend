@@ -40,7 +40,7 @@ export function ReviewsManager() {
 
   return (
     <div className="space-y-6">
-      <Notice>New reviews stay private until you publish them. Only the customer’s first name and last initial is ever shown publicly, never their email or phone.</Notice>
+      <Notice>New reviews stay private until you publish them. Anyone can leave one on the Reviews page. Customers’ email and phone are never shown publicly.</Notice>
       {flash && <Notice tone="good">{flash}</Notice>}
       <div role="tablist" aria-label="Review status" className="flex flex-wrap gap-2">
         {tabs.map((t) => (
@@ -85,7 +85,7 @@ function ReviewRow({ review: r, onChanged }: { review: AdminReview; onChanged: (
         <div>
           <div className="flex items-center gap-3"><Stars value={r.rating} size="size-5" /><span className="text-sm text-muted-foreground">shown as <strong className="text-foreground">{r.displayName}</strong></span></div>
           <p className="mt-1 text-xs text-muted-foreground">
-            {formatOrderNumber(r.orderNumber)} · {r.customerName} · {r.customerEmail} · {new Date(r.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+            {r.orderNumber === null ? "From the Reviews page, no order" : `${formatOrderNumber(r.orderNumber)} · ${r.customerName} · ${r.customerEmail}`} · {new Date(r.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
           </p>
         </div>
         <span className={cn("rounded-md px-2 py-0.5 text-xs", r.status === "PUBLISHED" ? "bg-primary/10 text-primary" : r.status === "PENDING" ? "bg-gold/25" : "bg-muted text-muted-foreground")}>{STATUS_LABEL[r.status]}</span>

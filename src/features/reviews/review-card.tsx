@@ -8,7 +8,7 @@ export function ReviewCard({ review: r, restaurantName }: { review: PublicReview
       {r.comment && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed">{r.comment}</p>}
       <p className="mt-auto pt-4 text-sm">
         <span className="font-medium">{r.displayName}</span>
-        <span className="text-muted-foreground"> · {new Date(r.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })} · Verified order</span>
+        <span className="text-muted-foreground"> · {new Date(r.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}{r.verified && " · Verified order"}</span>
       </p>
       {r.reply && (
         <div className="mt-3 rounded-md bg-secondary px-4 py-3 text-sm">
@@ -25,7 +25,7 @@ export function RatingSummary({ average, count }: { average: number; count: numb
     <p className="flex flex-wrap items-center gap-3">
       <span className="font-display text-5xl text-primary tabular-nums">{average.toFixed(1)}</span>
       <Stars value={average} size="size-6" />
-      <span className="text-sm text-muted-foreground">from {count} verified {count === 1 ? "review" : "reviews"}</span>
+      <span className="text-sm text-muted-foreground">from {count} {count === 1 ? "review" : "reviews"}</span>
     </p>
   );
 }

@@ -4,7 +4,7 @@ import { RatingSummary, ReviewCard } from "@/features/reviews/review-card";
 import { getPage, getReviews, getSite } from "@/lib/data";
 import { safeHref } from "@/lib/safe-href";
 
-/** Shown only when there is something real to show: approved reviews from real orders and/or links to review sites. */
+/** Shown only when there is something real to show: approved reviews and/or links to review sites. */
 export async function ReviewsTeaser() {
   const [{ content }, data, site] = await Promise.all([getPage("reviews"), getReviews(), getSite()]);
   const links = content.links.filter((l) => safeHref(l.url));

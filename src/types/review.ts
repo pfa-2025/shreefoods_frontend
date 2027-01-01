@@ -4,6 +4,8 @@ export interface PublicReview {
   rating: number;
   comment: string | null;
   displayName: string;
+  /** True when it was written about a real order, false when left on the public Reviews page. */
+  verified: boolean;
   createdAt: string;
   reply: string | null;
   repliedAt: string | null;

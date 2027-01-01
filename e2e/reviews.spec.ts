@@ -103,7 +103,7 @@ test("customers can review a ready order; reviews stay private until the owner a
   await expect(card).toContainText("Thank you, Rae! See you again soon.");
   await expect(visitor.locator("body")).not.toContainText("Review Tester");
   await expect(visitor.locator("body")).not.toContainText("e2e-reviews@orders.example");
-  await expect(visitor.getByText(/from \d+ verified reviews?/)).toBeVisible();
+  await expect(visitor.getByText(/from \d+ reviews?/)).toBeVisible();
   expect(await violations(visitor)).toEqual([]);
   await visitor.screenshot({ path: "test-results/reviews-page.png", fullPage: true });
 
@@ -139,6 +139,44 @@ test("customers can review a ready order; reviews stay private until the owner a
   await hidden.getByRole("button", { name: "Confirm delete" }).click();
   await expect(page.getByText("Review deleted.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: unique })).toHaveCount(0);
+});
+
+test("any visitor can leave a review without an order, and only the owner can publish it", async ({ page, browser }) => {
+  const unique = `Visitor${Date.now()}`;
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/reviews");
+  await visitor.getByRole("button", { name: "Send review" }).click();
+  await expect(visitor.getByText("Please choose a star rating.")).toBeVisible();
+  await expect(visitor.getByText("Please enter your name.")).toBeVisible();
+  expect(await violations(visitor)).toEqual([]);
+
+  await visitor.locator("label", { has: visitor.getByRole("radio", { name: /^4 stars/ }) }).click();
+  await visitor.getByLabel(/Tell us more/).fill(`Great snacks ${unique}`);
+  await visitor.getByLabel(/Name shown with your review/).fill("Vik");
+  await visitor.screenshot({ path: "test-results/public-review-form.png", fullPage: true });
+  await visitor.getByRole("button", { name: "Send review" }).click();
+  await expect(visitor.getByRole("heading", { name: "Thanks for your review!" })).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole("heading", { name: "Write a review" })).toBeVisible();
+  await expect(visitor.locator("body")).not.toContainText(unique); // not public yet
+
+  await page.goto("/admin/reviews");
+  const row = page.getByRole("listitem").filter({ hasText: unique });
+  await expect(row.getByText(/From the Reviews page, no order/)).toBeVisible();
+  await row.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Published. It is now on the website.").first()).toBeVisible();
+
+  const card = visitor.getByRole("article").filter({ hasText: unique });
+  await expect(async () => {
+    await visitor.goto("/reviews");
+    await expect(card).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(card).not.toContainText("Verified order");
+
+  await page.getByRole("tab", { name: /^Published/ }).click();
+  await row.getByRole("button", { name: "Delete" }).click();
+  await row.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(page.getByText("Review deleted.").first()).toBeVisible();
 });
 
 test("staff cannot moderate reviews", async ({ browser }) => {

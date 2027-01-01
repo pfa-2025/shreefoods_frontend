@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { EmptyState, PageHeader } from "@/components/site/section";
+import { PublicReview } from "@/features/reviews/public-review";
 import { RatingSummary, ReviewCard } from "@/features/reviews/review-card";
 import { getPage, getReviews, getSite, seoMetadata } from "@/lib/data";
 import { safeHref } from "@/lib/safe-href";
@@ -55,6 +56,8 @@ async function Reviews() {
             {data ? "Taste it, love it, tell the world. Order your favourite and be the first to rave about it." : "Please try again in a moment."}
           </EmptyState>
         )}
+
+        {data && <PublicReview />}
       </div>
     </>
   );

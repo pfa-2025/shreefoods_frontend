@@ -100,9 +100,10 @@ export interface AdminAnnouncement {
 
 export interface AdminReview {
   id: string;
-  orderNumber: number;
-  customerName: string;
-  customerEmail: string;
+  /** These three are null for a review left on the public Reviews page, without an order. */
+  orderNumber: number | null;
+  customerName: string | null;
+  customerEmail: string | null;
   rating: number;
   comment: string | null;
   displayName: string;

@@ -30,7 +30,7 @@ export const defaultContent: PageContent = {
       "Our spice blends are ground in small batches, our dhokla is steamed fresh each morning, and every pav is buttered to order. These are the dishes we grew up eating, served the way we remember them.",
     ],
   },
-  reviews: { intro: "Every review here comes from a real order, and we read them all.", links: [] },
+  reviews: { intro: "What our guests say. We read every review.", links: [] },
   contact: { intro: "Visit us, call ahead, or send an email." },
   footer: { tagline: "Maharashtrian and Gujarati home cooking, made fresh daily.", bottomNote: "" },
   affiliations: { intro: "Organisations and partners we’re proud to work with.", items: [] },
