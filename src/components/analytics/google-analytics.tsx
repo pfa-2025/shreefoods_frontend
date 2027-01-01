@@ -7,7 +7,11 @@ import { analyticsUrl, isUntracked, scrubOrderTokens } from "@/lib/analytics";
 
 // Public by design (it is visible in every page). Only production builds measure by default,
 // so local development doesn't show up in the traffic reports.
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? (process.env.NODE_ENV === "production" ? "G-26Y6Q5W1B9" : "");
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NODE_ENV === "production" ? "GTM-TNZHNN9R" : "");
+
+// The Analytics property the Tag Manager container sends to. Only used to switch it off in the admin
+// area, so it must be updated here if the container is ever pointed at another property.
+const GA_ID = "G-8HZ2P546CM";
 
 declare global {
   interface Window {
@@ -46,10 +50,10 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
   const previous = useRef("");
   const configured = useRef(false);
-  const tracked = Boolean(GA_ID) && !isUntracked(pathname);
+  const tracked = Boolean(GTM_ID) && !isUntracked(pathname);
 
   useEffect(() => {
-    if (!GA_ID) return;
+    if (!GTM_ID) return;
     if (!scrubbing) {
       scrubbing = true;
       scrubAnalyticsRequests();
@@ -73,14 +77,12 @@ export function GoogleAnalytics() {
     // Set for every event (scrolls, clicks…), so none of them falls back to the real address.
     window.gtag("set", { page_location, page_referrer });
     if (!configured.current) {
-      // Loading the tag counts the current page by itself, so only later page changes are reported.
+      // Starts the container, which sets up Analytics and counts page views by itself, including
+      // later page changes. Reporting those here as well would count them twice.
       configured.current = true;
       window.gtag("js", new Date());
-      window.gtag("config", GA_ID);
-      return;
     }
-    window.gtag("event", "page_view", { page_location, page_referrer });
   }, [pathname, tracked]);
 
-  return tracked ? <Script id="ga-tag" src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" /> : null;
+  return tracked ? <Script id="gtm" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" /> : null;
 }
