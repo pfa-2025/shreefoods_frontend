@@ -412,6 +412,23 @@ test.describe("owner CMS", () => {
     }
   });
 
+  test("with several partners, each label belongs to its own row's field", async ({ page }) => {
+    await page.goto("/admin/pages");
+    await page.getByRole("tab", { name: "Affiliations" }).click();
+    const names = page.getByRole("textbox", { name: "Name" });
+    const start = await names.count();
+    for (let i = 1; i <= 2; i++) {
+      await page.getByRole("button", { name: "Add affiliation" }).click();
+      await expect(names).toHaveCount(start + i);
+    }
+    await page.getByText("Name", { exact: true }).last().click();
+    await expect(names.last()).toBeFocused();
+    await page.keyboard.type("Second");
+    await expect(names.last()).toHaveValue("Second");
+    await expect(names.nth(start)).toHaveValue("");
+    // nothing is saved
+  });
+
   test("menu-only switch hides Add to cart and the cart, and brings them back", async ({ page }) => {
     const setCart = async (on: boolean) => {
       await page.goto("/admin/settings");

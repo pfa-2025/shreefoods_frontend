@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,9 @@ export function Field({
   label: string; value: string; onChange: (v: string) => void; error?: string; hint?: string; multiline?: boolean; rows?: number;
   maxLength?: number; type?: string; placeholder?: string; disabled?: boolean; id?: string;
 }) {
-  const fid = id ?? `f-${label.replace(/\W+/g, "-").toLowerCase()}`;
+  // Unique per field: the same label can appear several times, e.g. once per partner.
+  const autoId = useId();
+  const fid = id ?? autoId;
   const props = {
     id: fid, value, maxLength, placeholder, disabled, className: inputCls, "aria-invalid": !!error,
     "aria-describedby": error ? `${fid}-err` : hint ? `${fid}-hint` : undefined,
