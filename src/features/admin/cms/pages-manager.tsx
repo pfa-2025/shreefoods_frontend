@@ -2,8 +2,9 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { WebsitePreview } from "@/features/affiliations/website-preview";
 import { adminApi } from "@/lib/admin-api";
 import { defaultContent, type Affiliation, type PageKey } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -137,11 +138,12 @@ function PageEditor({ page, label, path, onSaved }: { page: ApiPage; label: stri
                   <Field label="Offer code (optional)" value={v.code ?? ""} onChange={(x) => update({ ...v, code: x })} maxLength={30} error={err(`items.${i}.code`)} hint="A code visitors can use with this partner." />
                   <div className="sm:col-span-2">
                     <MediaPicker
-                      label="Picture (optional)"
+                      label="Your own picture (optional)"
                       value={v.imageUrl ? { id: "", url: v.imageUrl, altText: v.imageAlt ?? "" } : null}
                       onChange={(a) => update({ ...v, imageUrl: a?.url ?? null, imageAlt: a?.altText ?? "" })}
                     />
-                    <p className="mt-2 text-xs text-muted-foreground">Shown as a wide picture at the top of the card; the edges may be trimmed to fit.</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Leave this empty to show a picture of their website, made automatically from the address above.</p>
+                    {!v.imageUrl && <AdminWebsitePreview url={v.url ?? ""} name={v.name} />}
                     {err(`items.${i}.imageUrl`) && <p className="text-sm text-destructive">{err(`items.${i}.imageUrl`)}</p>}
                   </div>
                 </div>
@@ -166,6 +168,23 @@ function PageEditor({ page, label, path, onSaved }: { page: ApiPage; label: stri
       <ActionMessage message={message} />
       <Button type="submit" disabled={busy} className="h-11 px-6">{busy ? "Saving…" : `Save ${label} page`}</Button>
     </form>
+  );
+}
+
+/** Waits until typing stops, so a half-typed address is never requested. */
+function AdminWebsitePreview({ url, name }: { url: string; name: string }) {
+  const [settled, setSettled] = useState(url);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(url), 1000);
+    return () => clearTimeout(t);
+  }, [url]);
+  if (!/^https?:\/\/[^\s/]+\.[a-z]{2,}/i.test(settled)) return null;
+  return (
+    <div className="mt-3 max-w-sm">
+      <p className="mb-2 text-sm font-medium">Website preview</p>
+      <div className="overflow-hidden rounded-md border border-border"><WebsitePreview key={settled} url={settled} name={name || "Partner"} /></div>
+      <p className="mt-2 text-xs text-muted-foreground">A new website can take up to a minute to appear.</p>
+    </div>
   );
 }
 

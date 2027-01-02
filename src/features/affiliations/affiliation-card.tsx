@@ -2,16 +2,19 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import type { Affiliation } from "@/lib/content";
 import { safeHref } from "@/lib/safe-href";
+import { WebsitePreview } from "./website-preview";
 
-/** A partner: picture, name, offer code, description and link. Only the parts the owner filled in are shown. */
+/** A partner: picture, name, offer code, description and link. Without an uploaded picture, their website is shown instead. */
 export function AffiliationCard({ affiliation: a }: { affiliation: Affiliation }) {
   const href = safeHref(a.url);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-md border border-border bg-card">
-      {a.imageUrl && (
-        <div className="relative aspect-video bg-muted">
+      {a.imageUrl ? (
+        <div className="relative aspect-[8/5] bg-muted">
           <Image src={a.imageUrl} alt={a.imageAlt ?? ""} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
+      ) : (
+        href && <WebsitePreview key={href} url={href} name={a.name} />
       )}
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

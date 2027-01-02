@@ -369,7 +369,46 @@ test.describe("owner CMS", () => {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     } finally {
-      await page.request.put("/api/v1/admin/pages/affiliations", { headers, data: { content: before.content, seo: before.seo } });
+      await page.request.put("/api/v1/admin/pages/affiliations", { headers, data: { content: { intro: "", items: [], ...before.content }, seo: before.seo } });
+    }
+  });
+
+  test("a partner without a picture gets a preview of their website, never the service's placeholder", async ({ page, browser }) => {
+    const visitor = await (await browser.newContext()).newPage();
+    const name = `E2E Preview ${Date.now()}`;
+    const { pages } = await (await page.request.get("/api/v1/admin/pages")).json();
+    const before = (pages as { key: string; content: object; seo: object }[]).find((p) => p.key === "affiliations")!;
+    // Stand in for the screenshot services: the first is down, the second sends its small "please wait" picture, then the real one.
+    const svg = (w: number, h: number) => ({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="teal"/></svg>` });
+    const asked: string[] = [];
+    for (const p of [page, visitor]) {
+      await p.route("https://image.thum.io/**", (r) => {
+        asked.push(r.request().url());
+        return r.fulfill({ status: 500 });
+      });
+      await p.route("https://s.wordpress.com/mshots/**", (r) => r.fulfill(r.request().url().includes("retry=1") ? svg(400, 300) : svg(1000, 625)));
+    }
+    try {
+      await page.goto("/admin/pages");
+      await page.getByRole("tab", { name: "Affiliations" }).click();
+      await page.getByRole("button", { name: "Add affiliation" }).click();
+      const row = page.getByRole("listitem").filter({ has: page.getByLabel("Offer code (optional)") }).last();
+      await row.getByLabel("Name", { exact: true }).fill(name);
+      await row.getByLabel("Website (optional)").pressSequentially("https://partner.example/", { delay: 20 });
+      const preview = row.getByRole("img", { name: `${name} website` });
+      await expect(preview).toHaveCSS("opacity", "1", { timeout: 10_000 });
+      expect(asked.length).toBeGreaterThan(0);
+      expect(asked.every((u) => u.endsWith("/https://partner.example/"))).toBe(true); // no half-typed addresses
+      await page.getByRole("button", { name: "Save Affiliations page" }).click();
+      await expect(page.getByText(/Saved\./)).toBeVisible();
+
+      await publicShows(visitor, "/affiliations", name);
+      const img = visitor.getByRole("article").filter({ hasText: name }).getByRole("img", { name: `${name} website` });
+      await expect(img).toHaveCSS("opacity", "0"); // the placeholder stays hidden
+      await expect(img).toHaveCSS("opacity", "1", { timeout: 10_000 });
+      expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1000);
+    } finally {
+      await page.request.put("/api/v1/admin/pages/affiliations", { headers: { "X-Requested-With": "shree-admin" }, data: { content: { intro: "", items: [], ...before.content }, seo: before.seo } });
     }
   });
 
