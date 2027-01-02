@@ -338,6 +338,41 @@ test.describe("owner CMS", () => {
     }).toPass({ timeout: 15_000 });
   });
 
+  test("a partner's picture, description and offer code show as a card on the Affiliations page", async ({ page, browser }) => {
+    const visitor = await (await browser.newContext()).newPage();
+    const name = `E2E Partner ${Date.now()}`;
+    const headers = { "X-Requested-With": "shree-admin" };
+    const { pages } = await (await page.request.get("/api/v1/admin/pages")).json();
+    const before = (pages as { key: string; content: object; seo: object }[]).find((p) => p.key === "affiliations")!;
+    // Offer a picture that ships with the website, so nothing is uploaded.
+    await page.route("**/api/v1/admin/media", (r) => r.fulfill({ json: { assets: [{ id: "e2e", url: "/images/story.jpg", altText: "E2E partner picture", bytes: null, mimeType: "image/jpeg", createdAt: new Date().toISOString() }] } }));
+    try {
+      await page.goto("/admin/pages");
+      await page.getByRole("tab", { name: "Affiliations" }).click();
+      await page.getByRole("button", { name: "Add affiliation" }).click();
+      const row = page.getByRole("listitem").filter({ has: page.getByLabel("Offer code (optional)") }).last();
+      await row.getByLabel("Name", { exact: true }).fill(name);
+      await row.getByLabel("Website (optional)").fill("https://partner.example/");
+      await row.getByLabel("Description (optional)").fill("What this partner does.");
+      await row.getByLabel("Offer code (optional)").fill("E2E10");
+      await row.getByRole("button", { name: "Choose image" }).click();
+      await row.getByRole("button", { name: "Use E2E partner picture" }).click();
+      await page.getByRole("button", { name: "Save Affiliations page" }).click();
+      await expect(page.getByText(/Saved\./)).toBeVisible();
+
+      await publicShows(visitor, "/affiliations", name);
+      const card = visitor.getByRole("article").filter({ hasText: name });
+      await expect(card).toContainText("What this partner does.");
+      await expect(card).toContainText("E2E10");
+      await expect(card.getByRole("link", { name: `Visit ${name}` })).toHaveAttribute("href", "https://partner.example/");
+      const img = card.getByRole("img", { name: "E2E partner picture" });
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    } finally {
+      await page.request.put("/api/v1/admin/pages/affiliations", { headers, data: { content: before.content, seo: before.seo } });
+    }
+  });
+
   test("menu-only switch hides Add to cart and the cart, and brings them back", async ({ page }) => {
     const setCart = async (on: boolean) => {
       await page.goto("/admin/settings");

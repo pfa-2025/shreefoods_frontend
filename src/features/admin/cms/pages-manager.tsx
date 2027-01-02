@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { adminApi } from "@/lib/admin-api";
-import { defaultContent, type PageKey } from "@/lib/content";
+import { defaultContent, type Affiliation, type PageKey } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { useAdminQuery } from "../use-admin-query";
 import { MediaPicker } from "./media-library";
@@ -125,12 +125,25 @@ function PageEditor({ page, label, path, onSaved }: { page: ApiPage; label: stri
           )}
           {key === "affiliations" && (
             <List
-              label="Partners and affiliations" items={(content.items as { name: string; url: string | null }[]) ?? []} addLabel="Add affiliation" max={30}
+              label="Partners and affiliations" items={(content.items as Affiliation[]) ?? []} addLabel="Add affiliation" max={30}
               onChange={(v) => set("items", v)} blank={{ name: "", url: null }}
               render={(v, i, update) => (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Name" value={v.name} onChange={(x) => update({ ...v, name: x })} maxLength={80} error={err(`items.${i}.name`)} />
                   <Field label="Website (optional)" value={v.url ?? ""} onChange={(x) => update({ ...v, url: x || null })} placeholder="https://…" error={err(`items.${i}.url`)} />
+                  <div className="sm:col-span-2">
+                    <Field label="Description (optional)" value={v.description ?? ""} onChange={(x) => update({ ...v, description: x })} multiline rows={3} maxLength={400} error={err(`items.${i}.description`)} />
+                  </div>
+                  <Field label="Offer code (optional)" value={v.code ?? ""} onChange={(x) => update({ ...v, code: x })} maxLength={30} error={err(`items.${i}.code`)} hint="A code visitors can use with this partner." />
+                  <div className="sm:col-span-2">
+                    <MediaPicker
+                      label="Picture (optional)"
+                      value={v.imageUrl ? { id: "", url: v.imageUrl, altText: v.imageAlt ?? "" } : null}
+                      onChange={(a) => update({ ...v, imageUrl: a?.url ?? null, imageAlt: a?.altText ?? "" })}
+                    />
+                    <p className="mt-2 text-xs text-muted-foreground">Shown as a wide picture at the top of the card; the edges may be trimmed to fit.</p>
+                    {err(`items.${i}.imageUrl`) && <p className="text-sm text-destructive">{err(`items.${i}.imageUrl`)}</p>}
+                  </div>
                 </div>
               )}
             />

@@ -1,3 +1,13 @@
+/** Everything but the name is optional; partners saved before the later fields existed don't have them at all. */
+export interface Affiliation {
+  name: string;
+  url: string | null;
+  description?: string;
+  code?: string;
+  imageUrl?: string | null;
+  imageAlt?: string;
+}
+
 /**
  * Built-in default copy for editable pages. The admin (Pages) overrides any field; when the API
  * has nothing saved, or is unreachable, the site shows these. Reviews and affiliations default
@@ -10,7 +20,7 @@ export interface PageContent {
   reviews: { intro: string; links: { platform: string; url: string }[] };
   contact: { intro: string };
   footer: { tagline: string; bottomNote: string };
-  affiliations: { intro: string; items: { name: string; url: string | null }[] };
+  affiliations: { intro: string; items: Affiliation[] };
 }
 export type PageKey = keyof PageContent;
 

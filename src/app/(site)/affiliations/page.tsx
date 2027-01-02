@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, PageHeader } from "@/components/site/section";
+import { AffiliationCard } from "@/features/affiliations/affiliation-card";
 import { getPage, seoMetadata } from "@/lib/data";
-import { safeHref } from "@/lib/safe-href";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getPage("affiliations");
@@ -18,16 +18,10 @@ async function Affiliations() {
         {content.items.length === 0 ? (
           <EmptyState title="No affiliations listed yet">Our partners will be listed here.</EmptyState>
         ) : (
-          <ul className="flex flex-wrap gap-x-12 gap-y-6 font-display text-3xl text-muted-foreground">
-            {content.items.map((a) => (
-              <li key={a.name}>
-                {safeHref(a.url) ? (
-                  <a href={safeHref(a.url) as string} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
-                    {a.name}
-                  </a>
-                ) : (
-                  a.name
-                )}
+          <ul className="grid gap-6 md:grid-cols-2">
+            {content.items.map((a, i) => (
+              <li key={`${a.name}-${i}`}>
+                <AffiliationCard affiliation={a} />
               </li>
             ))}
           </ul>
